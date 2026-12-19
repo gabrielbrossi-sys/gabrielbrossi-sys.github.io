@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<title>My Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0d12; --card: #161a22; --card2: #1d222c; --text: #f2f4f8;
+    --muted: #8b93a3; --line: #262c38; --accent: #4f8cff;
+    --up: #2fbf71; --down: #ff5c5c; --radius: 18px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f2f3f7; --card:#fff; --card2:#f4f5f9; --text:#11141a; --muted:#6b7280; --line:#e5e7ee; --up:#13924f; --down:#d93636; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  body { padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+  header { display: flex; justify-content: space-between; align-items: flex-end; margin: 8px 2px 16px; }
+  header .date { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+  header h1 { margin: 2px 0 0; font-size: 30px; letter-spacing: -.02em; }
+  .icon-btn { background: var(--card); border: 1px solid var(--line); color: var(--text);
+    width: 40px; height: 40px; border-radius: 50%; font-size: 18px; display: grid; place-items: center; cursor: pointer; }
+  .icon-btn.spin span { display: inline-block; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hdr-btns { display: flex; gap: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center; }
+  .card h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .msg { color: var(--muted); font-size: 14px; padding: 6px 0; }
+  .msg button, .link-btn { background: none; border: 0; color: var(--accent); font: inherit; padding: 0; cursor: pointer; }
+
+  /* Weather */
+  .wx-top { display: flex; align-items: center; gap: 14px; }
+  .wx-icon { font-size: 56px; line-height: 1; }
+  .wx-temp { font-size: 52px; font-weight: 300; letter-spacing: -.03em; line-height: 1; }
+  .wx-meta { margin-left: auto; text-align: right; font-size: 14px; color: var(--muted); }
+  .wx-meta b { color: var(--text); font-weight: 600; display: block; font-size: 16px; }
+  .wx-hours { display: flex; gap: 6px; overflow-x: auto; margin: 16px -16px 0; padding: 0 16px 4px; scrollbar-width: none; }
+  .wx-hours::-webkit-scrollbar { display: none; }
+  .hr { flex: 0 0 auto; text-align: center; background: var(--card2); border-radius: 12px; padding: 8px 10px; min-width: 54px; font-size: 13px; }
+  .hr .e { font-size: 20px; margin: 2px 0; }
+  .hr .p { color: var(--accent); font-size: 11px; min-height: 13px; }
+  .wx-days { margin-top: 12px; }
+  .day { display: grid; grid-template-columns: 52px 30px 34px 1fr; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .day .p { color: var(--accent); font-size: 12px; }
+  .day .rng { display: flex; justify-content: flex-end; gap: 10px; }
+  .day .lo { color: var(--muted); }
+
+  /* Stocks */
+  .stk { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .stk:first-of-type { border-top: 0; }
+  .stk .sym { font-weight: 700; font-size: 17px; }
+  .stk .sub { color: var(--muted); font-size: 12px; }
+  .stk .px { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .pill { min-width: 78px; text-align: center; padding: 5px 8px; border-radius: 8px; font-weight: 600; font-size: 14px;
+    font-variant-numeric: tabular-nums; color: #fff; background: var(--muted); }
+  .pill.up { background: var(--up); } .pill.down { background: var(--down); }
+  .spark { width: 64px; height: 26px; }
+
+  /* News */
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; border: 1px solid var(--line); background: var(--card2); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+  .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .news a { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .news a:first-child { border-top: 0; }
+  .news .t { font-weight: 600; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .news .s { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .news img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; flex: 0 0 auto; background: var(--card2); }
+
+  /* Settings sheet */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; z-index: 10; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow-y: auto; background: var(--card);
+    border-radius: 22px 22px 0 0; padding: 20px 18px calc(env(safe-area-inset-bottom) + 24px); z-index: 11;
+    transform: translateY(105%); visibility: hidden; transition: transform .28s ease, visibility 0s .28s; }
+  .sheet.open { transform: none; visibility: visible; transition: transform .28s ease; }
+  .sheet h3 { margin: 0 0 14px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .field input, .field select { width: 100%; font-size: 16px; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card2); color: var(--text); }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .field .hint a { color: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .btn { width: 100%; padding: 14px; border-radius: 14px; border: 0; background: var(--accent); color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; }
+  .btn.sec { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { background: var(--card2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .chip button { background: none; border: 0; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 4px; }
+  .updated { text-align: center; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="date" id="date"></div>
+    <h1 id="greeting">Hello</h1>
+  </div>
+  <div class="hdr-btns">
+    <button class="icon-btn" id="refreshBtn" aria-label="Refresh"><span>↻</span></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙︎</button>
+  </div>
+</header>
+
+<section class="card" id="weatherCard">
+  <h2><span id="wxPlace">Weather</span><small id="wxUpdated"></small></h2>
+  <div id="weather"><div class="msg">Loading weather…</div></div>
+</section>
+
+<section class="card">
+  <h2><span>Watchlist</span><small id="mktStatus"></small></h2>
+  <div id="stocks"><div class="msg">Loading quotes…</div></div>
+</section>
+
+<section class="card">
+  <h2><span>News</span></h2>
+  <div class="tabs" id="newsTabs"></div>
+  <div class="news" id="news"><div class="msg">Loading news…</div></div>
+</section>
+
+<div class="updated" id="updated"></div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Settings">
+  <h3>Settings <button class="link-btn" id="closeSheet">Done</button></h3>
+
+  <div class="field">
+    <label for="apiKey">Finnhub API key (stocks &amp; news)</label>
+    <input id="apiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your free key">
+    <div class="hint">Free at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>. Stored only on this phone.</div>
+  </div>
+
+  <div class="field">
+    <label for="tickerInput">Watchlist</label>
+    <div class="row">
+      <input id="tickerInput" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Add ticker, e.g. NVDA">
+      <button class="btn" style="flex:0 0 80px" id="addTicker">Add</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="field">
+    <label for="city">Weather location</label>
+    <div class="row">
+      <input id="city" placeholder="City name (blank = use GPS)">
+    </div>
+    <div class="hint" id="cityHint">Leave blank to use your current location.</div>
+  </div>
+
+  <div class="field">
+    <label for="units">Units</label>
+    <select id="units">
+      <option value="imperial">°F, mph</option>
+      <option value="metric">°C, km/h</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="name">Your name (for greeting)</label>
+    <input id="name" placeholder="Optional">
+  </div>
+
+  <button class="btn" id="saveSettings">Save</button>
+</div>
+
+<script>
+(() => {
+  // ---------- State ----------
+  const DEFAULTS = { apiKey: "", tickers: ["AAPL","MSFT","NVDA","GOOGL","AMZN","SPY"], city: "", units: "imperial", name: "", newsCat: "general" };
+  const load = () => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem("dash") || "{}") }; } catch { return { ...DEFAULTS }; } };
+  let S = load();
+  const save = () => localStorage.setItem("dash", JSON.stringify(S));
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  async function getJSON(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status === 429 ? "Rate limited — try again in a minute" : r.status === 401 || r.status === 403 ? "Invalid API key" : "HTTP " + r.status);
+    return r.json();
+  }
+
+  // ---------- Header ----------
+  function renderHeader() {
+    const now = new Date(), h = now.getHours();
+    const part = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    $("greeting").textContent = S.name ? `${part}, ${S.name}` : part;
+    $("date").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  }
+
+  // ---------- Weather (Open-Meteo, no key) ----------
+  const WMO = {
+    0:["☀️","🌙","Clear"],1:["🌤️","🌙","Mostly clear"],2:["⛅","☁️","Partly cloudy"],3:["☁️","☁️","Overcast"],
+    45:["🌫️","🌫️","Fog"],48:["🌫️","🌫️","Freezing fog"],51:["🌦️","🌧️","Light drizzle"],53:["🌦️","🌧️","Drizzle"],55:["🌧️","🌧️","Heavy drizzle"],
+    56:["🌧️","🌧️","Freezing drizzle"],57:["🌧️","🌧️","Freezing drizzle"],61:["🌦️","🌧️","Light rain"],63:["🌧️","🌧️","Rain"],65:["🌧️","🌧️","Heavy rain"],
+    66:["🌧️","🌧️","Freezing rain"],67:["🌧️","🌧️","Freezing rain"],71:["🌨️","🌨️","Light snow"],73:["🌨️","🌨️","Snow"],75:["❄️","❄️","Heavy snow"],
+    77:["🌨️","🌨️","Snow grains"],80:["🌦️","🌧️","Showers"],81:["🌧️","🌧️","Showers"],82:["⛈️","⛈️","Violent showers"],
+    85:["🌨️","🌨️","Snow showers"],86:["❄️","❄️","Snow showers"],95:["⛈️","⛈️","Thunderstorm"],96:["⛈️","⛈️","Thunderstorm, hail"],99:["⛈️","⛈️","Thunderstorm, hail"]
+  };
+  const wx = (code, day = 1) => { const w = WMO[code] || ["🌡️","🌡️","—"]; return { e: day ? w[0] : w[1], t: w[2] }; };
+
+  function getPosition() {
+    return new Promise((res, rej) => {
+      if (!navigator.geolocation) return rej(new Error("Location not available"));
+      navigator.geolocation.getCurrentPosition(
+        p => res({ lat: p.coords.latitude, lon: p.coords.longitude }),
+        () => rej(new Error("Location permission denied")),
+        { timeout: 10000, maximumAge: 15 * 60 * 1000 });
+    });
+  }
+
+  async function resolveLocation() {
+    if (S.city.trim()) {
+      const g = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=${encodeURIComponent(S.city.trim())}`);
+      if (!g.results?.length) throw new Error(`Couldn't find “${S.city}”`);
+      const r = g.results[0];
+      return { lat: r.latitude, lon: r.longitude, name: [r.name, r.admin1].filter(Boolean).join(", ") };
+    }
+    const p = await getPosition();
+    let name = "Current location";
+    try {
+      const rg = await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.lat}&longitude=${p.lon}&localityLanguage=en`);
+      name = rg.city || rg.locality || rg.principalSubdivision || name;
+    } catch {}
+    return { ...p, name };
+  }
+
+  async function loadWeather() {
+    const el = $("weather");
+    try {
+      const loc = await resolveLocation();
+      const imp = S.units === "imperial";
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}` +
+        `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day` +
+        `&hourly=temperature_2m,weather_code,precipitation_probability,is_day` +
+        `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+        `&temperature_unit=${imp ? "fahrenheit" : "celsius"}&wind_speed_unit=${imp ? "mph" : "kmh"}&timezone=auto&forecast_days=7`;
+      const d = await getJSON(url);
+      const c = d.current, cw = wx(c.weather_code, c.is_day);
+      const r = Math.round;
+
+      // next 24 hours starting at the current hour
+      const nowIdx = Math.max(0, d.hourly.time.findIndex(t => t >= c.time.slice(0, 13)));
+      const hours = d.hourly.time.slice(nowIdx, nowIdx + 24).map((t, i) => {
+        const j = nowIdx + i, hh = new Date(t).getHours();
+        const label = i === 0 ? "Now" : (hh % 12 || 12) + (hh < 12 ? "a" : "p");
+        const pp = d.hourly.precipitation_probability[j];
+        return `<div class="hr"><div>${label}</div><div class="e">${wx(d.hourly.weather_code[j], d.hourly.is_day[j]).e}</div>
+          <div><b>${r(d.hourly.temperature_2m[j])}°</b></div><div class="p">${pp >= 20 ? pp + "%" : ""}</div></div>`;
+      }).join("");
+
+      const days = d.daily.time.map((t, i) => {
+        const name = i === 0 ? "Today" : new Date(t + "T12:00").toLocaleDateString(undefined, { weekday: "short" });
+        const pp = d.daily.precipitation_probability_max[i];
+        return `<div class="day"><div>${name}</div><div>${wx(d.daily.weather_code[i]).e}</div>
+          <div class="p">${pp >= 20 ? pp + "%" : ""}</div>
+          <div class="rng"><span class="lo">${r(d.daily.temperature_2m_min[i])}°</span><b>${r(d.daily.temperature_2m_max[i])}°</b></div></div>`;
+      }).join("");
+
+      $("wxPlace").textContent = loc.name;
+      el.innerHTML = `
+        <div class="wx-top">
+          <div class="wx-icon">${cw.e}</div>
+          <div><div class="wx-temp">${r(c.temperature_2m)}°</div><div style="color:var(--muted);font-size:14px">${cw.t}</div></div>
+          <div class="wx-meta">
+            <b>H ${r(d.daily.temperature_2m_max[0])}° · L ${r(d.daily.temperature_2m_min[0])}°</b>
+            Feels ${r(c.apparent_temperature)}°<br>
+            💨 ${r(c.wind_speed_10m)} ${imp ? "mph" : "km/h"} · 💧 ${c.relative_humidity_2m}%
+          </div>
+        </div>
+        <div class="wx-hours">${hours}</div>
+        <div class="wx-days">${days}</div>`;
+    } catch (e) {
+      el.innerHTML = `<div class="msg">⚠️ ${esc(e.message)}. <button data-open-settings>Set a city</button></div>`;
+    }
+  }
+
+  // ---------- Stocks (Finnhub) ----------
+  const needKey = (what) => `<div class="msg">Add a free Finnhub API key to see ${what}. <button data-open-settings>Open settings</button></div>`;
+
+  async function loadStocks() {
+    const el = $("stocks");
+    if (!S.apiKey) { el.innerHTML = needKey("live stock quotes"); return; }
+    if (!S.tickers.length) { el.innerHTML = `<div class="msg">Your watchlist is empty. <button data-open-settings>Add tickers</button></div>`; return; }
+    const results = await Promise.all(S.tickers.map(async sym => {
+      try {
+        const q = await getJSON(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(S.apiKey)}`);
+        if (!q || (!q.c && !q.pc)) return { sym, err: "No data" };
+        return { sym, ...q };
+      } catch (e) { return { sym, err: e.message }; }
+    }));
+    if (results.every(r => r.err === "Invalid API key")) { el.innerHTML = `<div class="msg">⚠️ Finnhub rejected the API key. <button data-open-settings>Check settings</button></div>`; return; }
+
+    const fmt = (n) => n == null ? "—" : n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    el.innerHTML = results.map(q => {
+      if (q.err) return `<div class="stk"><div><div class="sym">${esc(q.sym)}</div><div class="sub">${esc(q.err)}</div></div><div></div><div class="pill">—</div></div>`;
+      const cls = q.d > 0 ? "up" : q.d < 0 ? "down" : "";
+      const sign = q.d > 0 ? "+" : "";
+      // mini range bar: where current price sits within today's low–high
+      const pos = q.h > q.l ? Math.min(1, Math.max(0, (q.c - q.l) / (q.h - q.l))) : .5;
+      const color = cls === "up" ? "var(--up)" : cls === "down" ? "var(--down)" : "var(--muted)";
+      return `<div class="stk">
+        <div><div class="sym">${esc(q.sym)}</div><div class="sub">L ${fmt(q.l)} · H ${fmt(q.h)}</div></div>
+        <div>
+          <div class="px">$${fmt(q.c)}</div>
+          <svg class="spark" viewBox="0 0 64 26" aria-hidden="true">
+            <line x1="2" y1="16" x2="62" y2="16" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="${2 + pos * 60}" cy="16" r="4" fill="${color}"/>
+          </svg>
+        </div>
+        <div class="pill ${cls}">${sign}${q.dp != null ? q.dp.toFixed(2) : "0.00"}%</div>
+      </div>`;
+    }).join("");
+    $("mktStatus").textContent = marketStatus();
+  }
+
+  function marketStatus() {
+    // NYSE regular hours 9:30–16:00 America/New_York, Mon–Fri (holidays not accounted for)
+    const ny = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
+    const mins = ny.getHours() * 60 + ny.getMinutes(), wd = ny.getDay();
+    const open = wd > 0 && wd < 6 && mins >= 570 && mins < 960;
+    return open ? "🟢 Market open" : "⚪ Market closed";
+  }
+
+  // ---------- News (Finnhub) ----------
+  const CATS = [["general","Top"],["forex","Forex"],["crypto","Crypto"],["merger","M&A"]];
+  function renderTabs() {
+    $("newsTabs").innerHTML = CATS.map(([k, l]) => `<button class="tab ${S.newsCat === k ? "on" : ""}" data-cat="${k}">${l}</button>`).join("");
+  }
+  function ago(sec) {
+    const m = Math.round((Date.now() / 1000 - sec) / 60);
+    return m < 60 ? `${Math.max(1, m)}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
+  }
+  async function loadNews() {
+    const el = $("news");
+    if (!S.apiKey) { el.innerHTML = needKey("headlines"); return; }
+    try {
+      const items = await getJSON(`https://finnhub.io/api/v1/news?category=${S.newsCat}&token=${encodeURIComponent(S.apiKey)}`);
+      if (!items.length) { el.innerHTML = `<div class="msg">No headlines right now.</div>`; return; }
+      el.innerHTML = items.slice(0, 15).map(n => `
+        <a href="${esc(n.url)}" target="_blank" rel="noopener">
+          <div style="flex:1;min-width:0">
+            <div class="t">${esc(n.headline)}</div>
+            <div class="s">${esc(n.source)} · ${ago(n.datetime)}</div>
+          </div>
+          ${n.image ? `<img src="${esc(n.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+        </a>`).join("");
+    } catch (e) {
+      el.innerHTML = `<div class="msg">⚠️ ${esc(e.message)}</div>`;
+    }
+  }
+
+  // ---------- Refresh ----------
+  let busy = false, lastRefresh = 0;
+  async function refreshAll() {
+    if (busy) return; busy = true;
+    $("refreshBtn").classList.add("spin");
+    renderHeader();
+    await Promise.allSettled([loadWeather(), loadStocks(), loadNews()]);
+    lastRefresh = Date.now();
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    $("refreshBtn").classList.remove("spin");
+    busy = false;
+  }
+
+  // ---------- Settings sheet ----------
+  let draftTickers = [];
+  function renderChips() {
+    $("chips").innerHTML = draftTickers.map((t, i) => `<span class="chip">${esc(t)}<button data-rm="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join("");
+  }
+  function openSheet() {
+    $("apiKey").value = S.apiKey; $("city").value = S.city; $("units").value = S.units; $("name").value = S.name;
+    draftTickers = [...S.tickers]; renderChips();
+    $("sheetBg").style.display = "block";
+    requestAnimationFrame(() => $("sheet").classList.add("open"));
+  }
+  function closeSheet() {
+    $("sheet").classList.remove("open");
+    setTimeout(() => $("sheetBg").style.display = "none", 250);
+  }
+  function addTicker() {
+    const v = $("tickerInput").value.trim().toUpperCase().replace(/[^A-Z0-9.\-:]/g, "");
+    if (v && !draftTickers.includes(v)) { draftTickers.push(v); renderChips(); }
+    $("tickerInput").value = "";
+  }
+
+  // ---------- Events ----------
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.hasAttribute("data-open-settings")) openSheet();
+    if (t.dataset.cat) { S.newsCat = t.dataset.cat; save(); renderTabs(); $("news").innerHTML = `<div class="msg">Loading…</div>`; loadNews(); }
+    if (t.dataset.rm != null) { draftTickers.splice(+t.dataset.rm, 1); renderChips(); }
+  });
+  $("settingsBtn").onclick = openSheet;
+  $("closeSheet").onclick = closeSheet;
+  $("sheetBg").onclick = closeSheet;
+  $("refreshBtn").onclick = refreshAll;
+  $("addTicker").onclick = addTicker;
+  $("tickerInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addTicker(); } });
+  $("saveSettings").onclick = () => {
+    if ($("tickerInput").value.trim()) addTicker();
+    S = { ...S, apiKey: $("apiKey").value.trim(), city: $("city").value.trim(), units: $("units").value,
+          name: $("name").value.trim(), tickers: draftTickers };
+    save(); closeSheet(); refreshAll();
+  };
+
+  // Refresh when the app comes back to the foreground (if older than 2 min), and every 5 min while open
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - lastRefresh > 120000) refreshAll();
+  });
+  setInterval(() => { if (document.visibilityState === "visible") refreshAll(); }, 5 * 60 * 1000);
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  renderTabs();
+  refreshAll();
+  if (!S.apiKey && !localStorage.getItem("dash")) setTimeout(openSheet, 600); // first launch
+})();
+</script>
+</body>
+</html>
